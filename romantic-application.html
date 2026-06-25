@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application for the Position of Taking Care of You ❤️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #050816;
+    --primary: #ff4da6;
+    --secondary: #a855f7;
+    --accent: #ec4899;
+    --gold: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --card-bg: rgba(255,255,255,0.05);
+    --card-border: rgba(255,77,166,0.3);
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ===== LOADING SCREEN ===== */
+  #loading {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 24px;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loading.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .loading-heart {
+    font-size: 60px;
+    animation: heartbeat 1s infinite;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  .loading-title {
+    font-size: 28px; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-align: center;
+  }
+
+  .loading-msg {
+    font-size: 15px; color: var(--muted);
+    min-height: 24px; text-align: center;
+    transition: opacity 0.4s;
+  }
+
+  .loading-bar-wrap {
+    width: 280px; height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px; overflow: hidden;
+  }
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 12px var(--primary);
+  }
+
+  /* ===== CANVAS ===== */
+  #stars-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ===== MAIN ===== */
+  #app { position: relative; z-index: 1; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(5,8,22,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,77,166,0.2);
+  }
+  .nav-logo {
+    font-family: 'Dancing Script', cursive;
+    font-size: 22px;
+    color: var(--primary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--primary); }
+
+  /* ===== SECTIONS ===== */
+  section {
+    padding: 100px 20px 60px;
+    max-width: 1000px; margin: 0 auto;
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding-top: 80px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,77,166,0.15);
+    border: 1px solid rgba(255,77,166,0.4);
+    border-radius: 99px;
+    padding: 6px 18px;
+    font-size: 13px;
+    color: var(--primary);
+    margin-bottom: 24px;
+    animation: fadeInDown 0.6s ease;
+  }
+
+  .hero-title {
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: fadeInUp 0.7s ease 0.2s both;
+  }
+  .hero-title .gradient {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 18px; color: var(--muted);
+    margin-bottom: 12px;
+    animation: fadeInUp 0.7s ease 0.4s both;
+  }
+  .position-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(255,77,166,0.2), rgba(168,85,247,0.2));
+    border: 1px solid rgba(255,77,166,0.5);
+    border-radius: 99px;
+    padding: 10px 28px;
+    font-size: 16px; font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 40px;
+    animation: fadeInUp 0.7s ease 0.5s both;
+  }
+
+  #typewriter {
+    font-size: 20px; color: var(--secondary);
+    min-height: 32px; margin-bottom: 40px;
+    animation: fadeInUp 0.7s ease 0.6s both;
+  }
+  #typewriter .cursor {
+    display: inline-block;
+    background: var(--secondary);
+    width: 2px; height: 1.2em;
+    vertical-align: text-bottom;
+    animation: blink 0.8s infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .hero-buttons {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    animation: fadeInUp 0.7s ease 0.8s both;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white; border: none; border-radius: 12px;
+    padding: 14px 32px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(255,77,166,0.4);
+    font-family: 'Poppins', sans-serif;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255,77,166,0.6);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary); border-radius: 12px;
+    padding: 12px 32px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'Poppins', sans-serif;
+  }
+  .btn-outline:hover {
+    background: rgba(255,77,166,0.1);
+    box-shadow: 0 0 20px rgba(255,77,166,0.3);
+  }
+
+  /* ===== SECTION TITLES ===== */
+  .section-title {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 700; text-align: center;
+    margin-bottom: 16px;
+  }
+  .section-title .gradient {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .section-divider {
+    width: 80px; height: 3px; margin: 0 auto 48px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 2px;
+    box-shadow: 0 0 12px var(--primary);
+  }
+
+  /* ===== ABOUT CARDS ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px 16px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+  .card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--primary);
+    box-shadow: 0 8px 30px rgba(255,77,166,0.3);
+  }
+  .card-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-desc { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* ===== EXPERIENCE ===== */
+  .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 600px) { .exp-grid { grid-template-columns: 1fr; } }
+
+  .exp-box {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 28px;
+    backdrop-filter: blur(10px);
+  }
+  .exp-years {
+    font-size: 64px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-weight: 900; line-height: 1;
+    margin-bottom: 8px;
+  }
+  .skill-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 14px;
+  }
+  .skill-item:last-child { border-bottom: none; }
+  .skill-check { color: var(--primary); font-size: 16px; }
+
+  /* ===== REFERENCES ===== */
+  .ref-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  @media (max-width: 500px) { .ref-grid { grid-template-columns: 1fr; } }
+
+  .ref-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px; padding: 24px;
+    text-align: center; backdrop-filter: blur(10px);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .ref-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--secondary);
+    box-shadow: 0 8px 24px rgba(168,85,247,0.3);
+  }
+  .ref-avatar { font-size: 40px; margin-bottom: 10px; }
+  .ref-name { font-weight: 600; font-size: 15px; margin-bottom: 12px; }
+  .ref-quote { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 12px; }
+  .ref-stars { color: var(--gold); font-size: 16px; letter-spacing: 2px; }
+
+  /* ===== QUIZ ===== */
+  #quiz { max-width: 700px; }
+  .quiz-progress-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px; height: 8px; margin-bottom: 32px; overflow: hidden;
+  }
+  .quiz-progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 99px; transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--primary);
+  }
+  .quiz-counter { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+  .quiz-question {
+    font-size: 20px; font-weight: 600; margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .quiz-option {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 14px 20px;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 15px; color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    text-align: left;
+  }
+  .quiz-option:hover, .quiz-option.selected {
+    border-color: var(--primary);
+    background: rgba(255,77,166,0.1);
+    box-shadow: 0 0 12px rgba(255,77,166,0.2);
+  }
+  .quiz-option.selected { color: var(--primary); font-weight: 600; }
+
+  .quiz-input, .quiz-textarea {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 14px 20px;
+    color: var(--text); font-size: 15px;
+    font-family: 'Poppins', sans-serif;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .quiz-input:focus, .quiz-textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 12px rgba(255,77,166,0.2);
+  }
+  .quiz-textarea { min-height: 100px; }
+
+  .quiz-msg {
+    text-align: center; font-size: 14px;
+    color: var(--secondary); margin-bottom: 20px;
+    min-height: 24px; font-style: italic;
+  }
+
+  /* ===== FINAL SECTION ===== */
+  #final {
+    text-align: center; padding: 100px 20px 80px;
+    max-width: 700px; margin: 0 auto;
+  }
+  .final-loading { margin: 32px 0; }
+  .final-stamp {
+    display: inline-block;
+    border: 4px solid var(--gold);
+    border-radius: 12px; padding: 16px 32px;
+    color: var(--gold); font-size: 20px; font-weight: 700;
+    transform: rotate(-5deg);
+    animation: stamp 0.4s ease;
+    margin: 24px 0;
+    box-shadow: 0 0 20px rgba(251,191,36,0.4);
+  }
+  @keyframes stamp {
+    0% { transform: rotate(-5deg) scale(3); opacity: 0; }
+    100% { transform: rotate(-5deg) scale(1); opacity: 1; }
+  }
+
+  .final-title {
+    font-size: clamp(36px, 7vw, 64px);
+    font-family: 'Dancing Script', cursive;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 24px 0;
+    animation: pulse-glow 2s infinite;
+  }
+  @keyframes pulse-glow {
+    0%,100% { filter: drop-shadow(0 0 8px rgba(255,77,166,0.5)); }
+    50% { filter: drop-shadow(0 0 20px rgba(255,77,166,0.9)); }
+  }
+
+  .final-buttons { display: flex; gap: 20px; justify-content: center; margin-top: 32px; flex-wrap: wrap; position: relative; }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--primary), #ff6b9d);
+    color: white; border: none; border-radius: 16px;
+    padding: 18px 48px; font-size: 22px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 30px rgba(255,77,166,0.5);
+    font-family: 'Poppins', sans-serif;
+    animation: pulse-btn 2s infinite;
+  }
+  .btn-yes:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 40px rgba(255,77,166,0.8);
+  }
+  @keyframes pulse-btn {
+    0%,100% { box-shadow: 0 4px 30px rgba(255,77,166,0.5); }
+    50% { box-shadow: 0 4px 50px rgba(255,77,166,0.9); }
+  }
+
+  .btn-no {
+    background: rgba(255,255,255,0.05);
+    color: var(--muted); border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 16px 48px;
+    font-size: 20px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'Poppins', sans-serif;
+    position: relative;
+  }
+
+  /* ===== CELEBRATION ===== */
+  #celebration {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(5,8,22,0.95);
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px;
+  }
+  .celebration-title {
+    font-size: clamp(36px, 8vw, 72px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--primary), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  /* ===== REJECTION ===== */
+  #rejection {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(5,8,22,0.97);
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px;
+  }
+  #rejection .steps { display: flex; flex-direction: column; gap: 16px; max-width: 400px; }
+  .reject-step {
+    background: rgba(255,77,166,0.08);
+    border: 1px solid rgba(255,77,166,0.2);
+    border-radius: 12px; padding: 14px 24px;
+    font-size: 15px; opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .reject-step.visible { opacity: 1; }
+
+  /* ===== MODAL ===== */
+  #modal {
+    position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  #modal.open { display: flex; }
+  .modal-box {
+    background: #0d1030;
+    border: 1px solid rgba(255,77,166,0.4);
+    border-radius: 24px; padding: 40px;
+    max-width: 440px; width: 100%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255,77,166,0.3);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-title { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+  .modal-msg { color: var(--muted); margin-bottom: 32px; font-size: 15px; }
+  .modal-buttons { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ===== EASTER EGG ===== */
+  #easter-egg {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 600;
+    background: #0d1030;
+    border: 2px solid var(--secondary);
+    border-radius: 20px; padding: 32px;
+    text-align: center; max-width: 340px; width: 90%;
+    box-shadow: 0 0 60px rgba(168,85,247,0.5);
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+  #easter-egg.open { display: block; }
+  .easter-close {
+    position: absolute; top: 12px; right: 16px;
+    cursor: pointer; color: var(--muted); font-size: 20px;
+  }
+
+  /* ===== HEARTS ===== */
+  .heart-particle {
+    position: fixed; pointer-events: none; z-index: 200;
+    font-size: 20px;
+    animation: floatUp 1.5s forwards ease-out;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120px) scale(0.5); opacity: 0; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  .bg-heart {
+    position: fixed; pointer-events: none;
+    z-index: 0; font-size: 20px;
+    animation: floatBg linear infinite;
+    opacity: 0.15;
+  }
+  @keyframes floatBg {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.15; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    text-align: center; color: var(--muted); font-size: 13px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 12px 16px; }
+    .nav-links { gap: 12px; }
+    .nav-links a { font-size: 12px; }
+    section { padding: 80px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div id="bg-hearts"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div class="loading-heart">💝</div>
+  <div class="loading-title">Application for the Position<br>of Taking Care of You ❤️</div>
+  <div class="loading-msg" id="loading-msg">Initializing...</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar" id="loading-bar"></div>
+  </div>
+</div>
+
+<!-- EASTER EGG -->
+<div id="easter-egg">
+  <span class="easter-close" onclick="closeEasterEgg()">✕</span>
+  <div style="font-size:48px;margin-bottom:16px">😎</div>
+  <div style="font-size:20px;font-weight:700;margin-bottom:12px">Developer Mode Activated</div>
+  <div style="color:var(--muted);font-size:14px;margin-bottom:16px">Running final analysis...</div>
+  <div style="font-size:36px;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent">99.9%</div>
+  <div style="color:var(--gold);font-size:14px;margin-top:8px">"Because I built the website." 😂</div>
+</div>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-title">Are you sure? 🥺</div>
+    <div class="modal-msg">This is a highly qualified application.<br>The applicant has put considerable effort into this.</div>
+    <div class="modal-buttons">
+      <button class="btn-primary" onclick="closeModal()">Let me think again 🤔</button>
+      <button class="btn-outline" onclick="confirmNo()" style="border-color:rgba(255,255,255,0.2);color:var(--muted)">Yes, I'm sure 💔</button>
+    </div>
+  </div>
+</div>
+
+<!-- CELEBRATION -->
+<div id="celebration">
+  <div style="font-size:80px;margin-bottom:24px;animation:heartbeat 0.8s infinite">🎉</div>
+  <div class="celebration-title">Congratulations! 🎊</div>
+  <div style="font-size:18px;color:var(--muted);max-width:500px;margin:0 auto 24px">You have successfully accepted the world's most overqualified application.</div>
+  <div style="font-size:48px;font-family:'Dancing Script',cursive;background:linear-gradient(135deg,var(--primary),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:24px">Mission Accepted ❤️</div>
+  <div style="font-size:22px;color:var(--secondary);font-weight:600">See you soon 😉</div>
+</div>
+
+<!-- REJECTION -->
+<div id="rejection">
+  <div style="font-size:64px;margin-bottom:24px">💔</div>
+  <div id="rejection-steps" class="steps"></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+
+  <nav>
+    <div class="nav-logo" id="nav-logo">💝 Official Application</div>
+    <div class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#about">About</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#final">Decision</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" style="max-width:100%;padding-top:0">
+    <div style="max-width:800px;margin:0 auto;padding:0 20px">
+      <div class="hero-badge">🚀 New Applicant Alert!</div>
+      <div class="hero-title">
+        Hi 👋<br>
+        <span class="gradient">I saw your story...</span><br>
+        And I'm applying.
+      </div>
+      <div class="hero-subtitle">Position I'm applying for:</div>
+      <div class="position-badge">Someone to Take Care of You ❤️</div>
+      <div id="typewriter"><span class="cursor"></span></div>
+      <div class="hero-buttons">
+        <button class="btn-primary" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">Review My Application</button>
+        <button class="btn-outline" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">Start Compatibility Test</button>
+      </div>
+    </div>
+    <div class="scroll-hint">↓ Scroll to review</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="reveal">
+    <div class="section-title"><span class="gradient">Why Should You Hire Me?</span></div>
+    <div class="section-divider"></div>
+    <div class="cards-grid">
+      <div class="card"><span class="card-icon">🎧</span><div class="card-title">Good Listener</div><div class="card-desc">I'll actually listen to your stories</div></div>
+      <div class="card"><span class="card-icon">☕</span><div class="card-title">Coffee Provider</div><div class="card-desc">I can buy you coffee when needed</div></div>
+      <div class="card"><span class="card-icon">😂</span><div class="card-title">Meme Supplier</div><div class="card-desc">From memes to existential crisis</div></div>
+      <div class="card"><span class="card-icon">🚀</span><div class="card-title">Fast Replier</div><div class="card-desc">Unless sleeping or dead</div></div>
+      <div class="card"><span class="card-icon">🎮</span><div class="card-title">Fun Companion</div><div class="card-desc">I support bad jokes 100%</div></div>
+      <div class="card"><span class="card-icon">🛡️</span><div class="card-title">Loyal Supporter</div><div class="card-desc">For you... maybe just you 🥺</div></div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="reveal" style="max-width:1000px;margin:0 auto">
+    <div class="section-title"><span class="gradient">Professional Experience</span></div>
+    <div class="section-divider"></div>
+    <div class="exp-grid">
+      <div class="exp-box">
+        <div style="color:var(--muted);font-size:14px;margin-bottom:8px">Years of Experience:</div>
+        <div class="exp-years">∞</div>
+        <div style="color:var(--muted);font-size:13px">And counting...</div>
+      </div>
+      <div class="exp-box">
+        <div style="font-weight:700;margin-bottom:16px;color:var(--primary)">Core Skills</div>
+        <div class="skill-item"><span class="skill-check">✓</span> Making you laugh 😄</div>
+        <div class="skill-item"><span class="skill-check">✓</span> Remembering small details</div>
+        <div class="skill-item"><span class="skill-check">✓</span> Supporting your dreams</div>
+        <div class="skill-item"><span class="skill-check">✓</span> Surviving awkward conversations</div>
+        <div class="skill-item"><span class="skill-check">✓</span> Finding great coffee places</div>
+        <div class="skill-item"><span class="skill-check">✓</span> Being available when needed</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section id="references" class="reveal" style="max-width:1000px;margin:0 auto">
+    <div class="section-title"><span class="gradient">References</span></div>
+    <div class="section-divider"></div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <div class="ref-avatar">👩</div>
+        <div class="ref-name">Mom 👸</div>
+        <div class="ref-quote">"He is a good boy."</div>
+        <div class="ref-stars">★★★★★</div>
+      </div>
+      <div class="ref-card">
+        <div class="ref-avatar">👦</div>
+        <div class="ref-name">Best Friend 👫</div>
+        <div class="ref-quote">"Most of the time."</div>
+        <div class="ref-stars">★★★☆☆</div>
+      </div>
+      <div class="ref-card">
+        <div class="ref-avatar">🐱</div>
+        <div class="ref-name">Random Cat 🐈</div>
+        <div class="ref-quote">"Meow."</div>
+        <div class="ref-stars">★★★★☆</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="reveal" style="max-width:700px;margin:0 auto">
+    <div class="section-title"><span class="gradient">Compatibility Quiz 💕</span></div>
+    <div style="color:var(--muted);text-align:center;margin-bottom:32px">So I can know you better...</div>
+    <div class="section-divider"></div>
+    <div id="quiz-area">
+      <div class="quiz-counter" id="quiz-counter">Question 1 of 12</div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress" id="quiz-progress" style="width:8%"></div>
+      </div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div id="quiz-options-area"></div>
+      <div class="quiz-msg" id="quiz-msg"></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-outline" id="quiz-back" onclick="quizBack()" style="display:none">← Back</button>
+        <button class="btn-primary" id="quiz-next" onclick="quizNext()">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="final" class="reveal">
+    <div id="final-loading-area">
+      <div style="font-size:18px;color:var(--muted);margin-bottom:24px">After reviewing all available data...</div>
+      <div class="quiz-progress-wrap" style="max-width:400px;margin:0 auto 16px">
+        <div id="final-bar" style="height:100%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--secondary));width:0%;transition:width 0.5s;box-shadow:0 0 10px var(--primary)"></div>
+      </div>
+      <div id="final-status" style="color:var(--secondary);font-size:15px;min-height:28px;text-align:center"></div>
+    </div>
+    <div id="final-result" style="display:none">
+      <div class="final-stamp">✅ MOM APPROVED</div>
+      <div class="final-title">Can you be my date? ❤️</div>
+      <div style="color:var(--muted);font-size:16px;margin-bottom:8px">This application has been reviewed by our expert panel.</div>
+      <div class="final-buttons">
+        <button class="btn-yes" onclick="chooseYes()">😍 YES</button>
+        <button class="btn-no" id="btn-no" onmouseover="noHover(event)" onclick="noClick()">💔 NO</button>
+      </div>
+      <div style="color:var(--muted);font-size:13px;margin-top:16px;font-style:italic">(press either, I'll be happy)</div>
+    </div>
+  </section>
+
+</div>
+
+<canvas id="confetti-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:300;display:none"></canvas>
+
+<script>
+// ===== STARS =====
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({length: 150}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.5,
+      a: Math.random(),
+      speed: Math.random() * 0.5 + 0.2
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s => {
+      s.a += s.speed * 0.01;
+      const alpha = Math.abs(Math.sin(s.a)) * 0.8 + 0.2;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+})();
+
+// ===== FLOATING BG HEARTS =====
+(function() {
+  const container = document.getElementById('bg-hearts');
+  const hearts = ['❤️','💕','💖','💗','💝'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-heart';
+    el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (Math.random() * 12 + 8) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    el.style.fontSize = (Math.random() * 16 + 12) + 'px';
+    container.appendChild(el);
+  }
+})();
+
+// ===== LOADING =====
+const loadingMsgs = [
+  "Preparing Application...",
+  "Running Compatibility Analysis...",
+  "Checking Qualifications...",
+  "Almost Ready..."
+];
+let loadStep = 0;
+const loadingBar = document.getElementById('loading-bar');
+const loadingMsg = document.getElementById('loading-msg');
+
+function runLoader() {
+  if (loadStep >= loadingMsgs.length) {
+    setTimeout(() => {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('app').style.display = 'block';
+      startTypewriter();
+      startFinalCountdown();
+    }, 400);
+    return;
+  }
+  loadingMsg.textContent = loadingMsgs[loadStep];
+  loadingBar.style.width = ((loadStep + 1) / loadingMsgs.length * 100) + '%';
+  loadStep++;
+  setTimeout(runLoader, 900);
+}
+setTimeout(runLoader, 300);
+
+// ===== TYPEWRITER =====
+const typeLines = [
+  "I don't have a fancy CV...",
+  "So I made a website instead 😎",
+  "Challenge accepted! 💪"
+];
+function startTypewriter() {
+  let li = 0, ci = 0, deleting = false;
+  const el = document.getElementById('typewriter');
+  function type() {
+    const line = typeLines[li];
+    if (!deleting) {
+      ci++;
+      el.innerHTML = line.slice(0, ci) + '<span class="cursor"></span>';
+      if (ci >= line.length) { deleting = true; setTimeout(type, 2000); return; }
+    } else {
+      ci--;
+      el.innerHTML = line.slice(0, ci) + '<span class="cursor"></span>';
+      if (ci <= 0) { deleting = false; li = (li + 1) % typeLines.length; setTimeout(type, 400); return; }
+    }
+    setTimeout(type, deleting ? 50 : 80);
+  }
+  type();
+}
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+revealEls.forEach(el => io.observe(el));
+
+// ===== QUIZ =====
+const questions = [
+  { q: "Do you like motorcycles? 🏍️", type: "options", options: ["Yes","No","Never Tried"],
+    msgs: { "Yes": "Road trips unlocked 🏍️", "No": "That's okay, we'll take trains 🚂", "Never Tried": "Interesting choice 👀" } },
+  { q: "Coffee or Tea? ☕", type: "options", options: ["Coffee","Tea"],
+    msgs: { "Coffee": "Our future coffee budget just increased ☕😂", "Tea": "Noted for future adventures 😎" } },
+  { q: "Dogs or Cats? 🐾", type: "options", options: ["Dogs","Cats"],
+    msgs: { "Dogs": "Dogs approve this application 🐶", "Cats": "Cats approve this application 🐱" } },
+  { q: "Ideal weekend? 🌟", type: "options", options: ["Stay Home","Go Out","Road Trip","Depends"],
+    msgs: { default: "The algorithm approves 👍" } },
+  { q: "Favorite music? 🎵", type: "text", placeholder: "Tell me your vibe..." },
+  { q: "Do you enjoy random late-night conversations? 🌙", type: "options", options: ["Yes","Sometimes","No"],
+    msgs: { "Yes": "Perfect, I have many thoughts at 2am 😂", "Sometimes": "Data successfully collected 😂", "No": "No pressure, I'll send memes instead" } },
+  { q: "What's your biggest green flag? 💚", type: "textarea", placeholder: "Go ahead, brag a little..." },
+  { q: "What's your biggest red flag? 🚩", type: "textarea", placeholder: "I promise I won't judge... much 😏" },
+  { q: "What makes you smile instantly? 😊", type: "textarea", placeholder: "Tell me everything..." },
+  { q: "If we accidentally ended up at a coffee shop together... ☕", type: "options",
+    options: ["I'd stay and chat","I'd order coffee and leave","Depends on the company"],
+    msgs: { "I'd stay and chat": "Excellent choice 😍", "I'd order coffee and leave": "Rude but fair 😂", "Depends on the company": "The company would be great, just saying 😎" } },
+  { q: "What's your dream travel destination? ✈️", type: "text", placeholder: "Anywhere in the world..." },
+  { q: "What's one thing you'd never get bored of? ✨", type: "text", placeholder: "Your answer here..." },
+];
+
+const funnyMsgs = [
+  "Interesting choice 👀",
+  "Noted for future adventures 😎",
+  "The algorithm approves 👍",
+  "Data successfully collected 😂",
+  "Processing... 🤖",
+  "Excellent taste! ✨",
+];
+
+let currentQ = 0;
+let answers = {};
+
+function getMsg(q, val) {
+  if (q.msgs) return q.msgs[val] || q.msgs.default || funnyMsgs[Math.floor(Math.random()*funnyMsgs.length)];
+  return funnyMsgs[Math.floor(Math.random()*funnyMsgs.length)];
+}
+
+function renderQuiz() {
+  const q = questions[currentQ];
+  document.getElementById('quiz-counter').textContent = `Question ${currentQ+1} of ${questions.length}`;
+  document.getElementById('quiz-progress').style.width = ((currentQ+1)/questions.length*100) + '%';
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-msg').textContent = '';
+  document.getElementById('quiz-back').style.display = currentQ > 0 ? 'block' : 'none';
+
+  const area = document.getElementById('quiz-options-area');
+  area.innerHTML = '';
+
+  if (q.type === 'options') {
+    const div = document.createElement('div');
+    div.className = 'quiz-options';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option' + (answers[currentQ] === opt ? ' selected' : '');
+      btn.textContent = opt;
+      btn.onclick = () => {
+        answers[currentQ] = opt;
+        div.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('quiz-msg').textContent = getMsg(q, opt);
+      };
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  } else if (q.type === 'text') {
+    const inp = document.createElement('input');
+    inp.className = 'quiz-input';
+    inp.placeholder = q.placeholder || '';
+    inp.value = answers[currentQ] || '';
+    inp.oninput = () => answers[currentQ] = inp.value;
+    area.appendChild(inp);
+    setTimeout(() => inp.focus(), 100);
+  } else if (q.type === 'textarea') {
+    const ta = document.createElement('textarea');
+    ta.className = 'quiz-textarea';
+    ta.placeholder = q.placeholder || '';
+    ta.value = answers[currentQ] || '';
+    ta.oninput = () => answers[currentQ] = ta.value;
+    area.appendChild(ta);
+    setTimeout(() => ta.focus(), 100);
+  }
+}
+
+function quizNext() {
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuiz();
+  } else {
+    submitForm();
+    document.getElementById('quiz-area').innerHTML = `
+      <div style="text-align:center;padding:40px">
+        <div style="font-size:48px;margin-bottom:16px">✅</div>
+        <div style="font-size:20px;font-weight:700;margin-bottom:8px">Application Submitted!</div>
+        <div style="color:var(--muted);margin-bottom:24px">Now for the most important part...</div>
+        <button class="btn-primary" onclick="document.getElementById('final').scrollIntoView({behavior:'smooth'})">See the Decision ❤️</button>
+      </div>
+    `;
+  }
+}
+
+function quizBack() {
+  if (currentQ > 0) { currentQ--; renderQuiz(); }
+}
+
+renderQuiz();
+
+// ===== FORM SUBMIT =====
+function submitForm() {
+  const data = new FormData();
+  data.append('_subject', 'New Application Received ❤️');
+  data.append('_template', 'table');
+  data.append('Name', 'Applicant');
+  questions.forEach((q, i) => {
+    data.append(q.q, answers[i] || 'Skipped');
+  });
+  data.append('Date', new Date().toLocaleDateString());
+  data.append('Time', new Date().toLocaleTimeString());
+  data.append('Browser', navigator.userAgent.split(' ').pop());
+  data.append('Device', window.innerWidth < 768 ? 'Mobile' : 'Desktop');
+  fetch('https://formsubmit.co/omarismailhelmy@gmail.com', {
+    method: 'POST', body: data
+  }).catch(() => {});
+}
+
+// ===== FINAL COUNTDOWN =====
+function startFinalCountdown() {
+  const bar = document.getElementById('final-bar');
+  const status = document.getElementById('final-status');
+  const steps = [
+    [20, "Running final compatibility test..."],
+    [50, "Consulting highly qualified experts..."],
+    [80, "Compiling results..."],
+    [100, "Results ready! ✨"]
+  ];
+  let si = 0;
+  function tick() {
+    if (si >= steps.length) {
+      setTimeout(() => {
+        document.getElementById('final-loading-area').style.display = 'none';
+        document.getElementById('final-result').style.display = 'block';
+      }, 500);
+      return;
+    }
+    bar.style.width = steps[si][0] + '%';
+    status.textContent = steps[si][1];
+    si++;
+    setTimeout(tick, 1200);
+  }
+  const observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { tick(); observer.disconnect(); }
+  }, { threshold: 0.3 });
+  observer.observe(document.getElementById('final'));
+}
+
+// ===== NO BUTTON =====
+let noAttempts = 0;
+let noConfirmed = false;
+const noMessages = [
+  "Nice try 😏",
+  "The button seems nervous 😂",
+  "Maybe consider YES 👀",
+  "You are very determined 😭",
+];
+
+function noHover(e) {
+  if (noConfirmed) return;
+  if (noAttempts >= 4) { openModal(); return; }
+  const btn = document.getElementById('btn-no');
+  const rx = (Math.random() - 0.5) * 200;
+  const ry = (Math.random() - 0.5) * 100;
+  btn.style.position = 'relative';
+  btn.style.left = rx + 'px';
+  btn.style.top = ry + 'px';
+  if (noAttempts < noMessages.length) {
+    showToast(noMessages[noAttempts]);
+    spawnHearts(e.clientX, e.clientY);
+  }
+  noAttempts++;
+}
+
+function noClick() {
+  if (!noConfirmed) { openModal(); return; }
+  showRejection();
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function confirmNo() {
+  closeModal();
+  noConfirmed = true;
+  const btn = document.getElementById('btn-no');
+  btn.style.position = 'relative';
+  btn.style.left = '0'; btn.style.top = '0';
+  btn.textContent = "💔 NO (I'm sure)";
+  btn.style.borderColor = 'rgba(255,77,166,0.5)';
+  btn.style.color = 'var(--primary)';
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+    background:rgba(255,77,166,0.15);border:1px solid rgba(255,77,166,0.4);
+    border-radius:99px;padding:12px 28px;font-size:15px;color:var(--primary);
+    z-index:800;animation:fadeInUp 0.3s ease;pointer-events:none;
+    backdrop-filter:blur(10px);font-family:'Poppins',sans-serif;`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ===== HEART PARTICLES =====
+function spawnHearts(x, y) {
+  for (let i = 0; i < 5; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-particle';
+    h.textContent = ['❤️','💕','💗','💖'][Math.floor(Math.random()*4)];
+    h.style.left = (x + (Math.random()-0.5)*60) + 'px';
+    h.style.top = y + 'px';
+    h.style.animationDelay = (Math.random()*0.3) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 2000);
+  }
+}
+
+// ===== YES =====
+function chooseYes() {
+  submitForm();
+  document.getElementById('celebration').style.display = 'flex';
+  launchConfetti();
+  setTimeout(launchConfetti, 600);
+  setTimeout(launchConfetti, 1200);
+}
+
+// ===== REJECTION =====
+function showRejection() {
+  const rej = document.getElementById('rejection');
+  rej.style.display = 'flex';
+  const steps = [
+    "Processing rejection...",
+    "Updating emotional damage...",
+    "Sending sad playlist...",
+    "Notifying HR department...",
+    "Application rejected successfully 💔😂",
+  ];
+  const container = document.getElementById('rejection-steps');
+  container.innerHTML = '';
+  steps.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'reject-step';
+    el.textContent = s;
+    container.appendChild(el);
+  });
+  steps.forEach((_, i) => {
+    setTimeout(() => container.children[i].classList.add('visible'), i * 1200);
+  });
+  setTimeout(() => {
+    rej.innerHTML += `
+      <div style="margin-top:32px;font-size:64px">💔</div>
+      <div style="font-size:22px;font-weight:700;margin-top:16px;margin-bottom:8px">No hard feelings.</div>
+      <div style="color:var(--muted);margin-bottom:24px">Thanks for reviewing my application.</div>
+      <div style="margin-top:40px;color:var(--secondary);font-size:18px">Maybe we'll laugh about this one day 😌</div>
+      <button class="btn-primary" style="margin-top:24px" onclick="location.reload()">Restart Application</button>
+    `;
+  }, steps.length * 1200 + 1000);
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#ff4da6','#a855f7','#ec4899','#fbbf24','#34d399','#60a5fa'];
+  const pieces = Array.from({length:120}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    w: Math.random()*12+4, h: Math.random()*8+4,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    vx: (Math.random()-0.5)*6,
+    vy: Math.random()*4+2,
+    angle: Math.random()*360,
+    spin: (Math.random()-0.5)*6
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x + p.w/2, p.y + p.h/2);
+      ctx.rotate(p.angle * Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+      p.x += p.vx; p.y += p.vy; p.angle += p.spin;
+    });
+    frame++;
+    if (frame < 180) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+// ===== EASTER EGG (logo clicks) =====
+let logoClicks = 0;
+document.getElementById('nav-logo').addEventListener('click', () => {
+  logoClicks++;
+  if (logoClicks >= 5) { document.getElementById('easter-egg').classList.add('open'); logoClicks = 0; }
+});
+function closeEasterEgg() { document.getElementById('easter-egg').classList.remove('open'); }
+
+// ===== KONAMI CODE =====
+const konami = [38,38,40,40,37,39,37,39,66,65];
+let ki = 0;
+document.addEventListener('keydown', e => {
+  if (e.keyCode === konami[ki]) { ki++; if (ki === konami.length) { showToast("Unlimited Rizz Mode Activated 😂"); launchConfetti(); ki = 0; } }
+  else ki = 0;
+});
+
+// ===== MOUSE GLOW =====
+document.addEventListener('mousemove', (e) => {
+  const glow = document.createElement('div');
+  glow.style.cssText = `position:fixed;left:${e.clientX-60}px;top:${e.clientY-60}px;
+    width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,77,166,0.08) 0%,transparent 70%);
+    pointer-events:none;z-index:0;transition:opacity 1s;`;
+  document.body.appendChild(glow);
+  setTimeout(() => { glow.style.opacity='0'; setTimeout(() => glow.remove(), 1000); }, 50);
+});
+</script>
+</body>
+</html>
